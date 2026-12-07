@@ -292,6 +292,7 @@
         const photoRaycaster = new THREE.Raycaster();
         let activePhotoIndex = 0;
         let lastBlessingIndex = -1;
+        let pinchWasHeld = false;
 
         // --- UI 控制 ---
         window.toggleUI = function() {
@@ -919,6 +920,8 @@
         }
 
         function handleGesture(landmarks) {
+            if (document.getElementById('photo-viewer').classList.contains('open')) return;
+
             // 计算手掌中心
             const palmX = 1 - (landmarks[0].x + landmarks[9].x) / 2; // 镜像翻转 X
             const palmY = (landmarks[0].y + landmarks[9].y) / 2;
@@ -950,12 +953,15 @@
             const isPinch = dPinch < 0.08;
             const isFist = folded >= 3; 
             const isOpen = !isFist && !isPinch;
+            const pinchStarted = isPinch && !pinchWasHeld;
+            pinchWasHeld = isPinch;
 
             // 状态机
-            if (isPinch && currentState === STATE.SCATTER) {
+            if (pinchStarted && currentState === STATE.SCATTER) {
                 if (photoMeshes.length > 0) {
                     switchToZoom();
-                    updateStatus("抓取照片: 聚焦回忆", "#ffd700");
+                    openPhotoViewer(zoomTargetIndex);
+                    updateStatus("捏合: 查看照片与祝福", "#ffd700");
                 } else {
                     updateStatus("请先点击右下角上传照片", "#aaa");
                 }
